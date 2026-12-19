@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Trooth, LLC
+-- Formal AnTT specification for Portable Envelopes (pubsign.envelope.v1)
+-- Research Preview targeting https://github.com/anthropics/rattle
+
+module PubsignEnvelope where
+
+-- SHA-256 hex digest length (64 lowercase ASCII hex characters)
+Sha256HexLen : Nat
+Sha256HexLen = 64
+
+-- Ed25519 signature raw byte length
+Ed25519SigBytes : Nat
+Ed25519SigBytes = 64
+
+-- Formal contract for a detached pubsign.envelope.v1 record
+record ValidEnvelope (schema domain kid payloadHex signedAt sigBytes : Bytes) : Type where
+  schema_exact    : schema ≡ "pubsign.envelope.v1"
+  domain_nonempty : length domain > 0
+  kid_nonempty    : length kid > 0
+  digest_hex_len  : length payloadHex ≡ Sha256HexLen
+  sig_exact_len   : length sigBytes ≡ Ed25519SigBytes
+  no_raw_pii      : HashOnlyDetached payloadHex
