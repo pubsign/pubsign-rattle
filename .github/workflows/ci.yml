@@ -1,0 +1,24 @@
+name: Formal Spec Integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify formal spec modules, SPDX headers, and license files
+        run: |
+          for f in LICENSE NOTICE SECURITY.md README.md spec/PubsignTxt.antt spec/PubsignRfc9421.antt spec/PubsignEnvelope.antt spec/GoldenVectors.antt src/pubsign_txt.rs; do
+            test -s "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          for f in spec/*.antt src/*.rs; do
+            head -n 1 "$f" | grep -q "SPDX-License-Identifier: Apache-2.0" || { echo "Missing SPDX header in $f"; exit 1; }
+          done
+          echo "All formal spec modules and SPDX headers verified."
