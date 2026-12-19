@@ -15,7 +15,9 @@ Together they address both halves of trustworthy AI engineering: proved code rea
 - `spec/PubsignRfc9421.antt`: AnTT formal invariants for RFC 9421 HTTP Message Signatures, RFC 9530 SHA-256 `Content-Digest`, and `120s` clock-skew bounds.
 - `spec/PubsignEnvelope.antt`: AnTT formal invariants for detached `pubsign.envelope.v1` offline envelopes.
 - `spec/GoldenVectors.antt`: Formal proof-obligation map covering all 10 Golden Conformance Vectors (`POS-01`–`POS-02`, `NEG-01`–`NEG-08`).
-- `src/pubsign_txt.rs`: Rattle `#[total]` contract stub enforcing `requires` and `ensures` obligations at compile time with zero runtime bounds panics.
+- `src/pubsign_txt.rs`: Rattle `#[total]` contract stub enforcing `_pubsign` DNS TXT 254-octet and 43-char Ed25519 key bounds at compile time.
+- `src/pubsign_rfc9421.rs`: Rattle `#[total]` contract stub enforcing RFC 9421 signature window ordering, `120s` clock-skew bounds, and RFC 9530 32-byte SHA-256 digest length.
+- `src/pubsign_envelope.rs`: Rattle `#[total]` contract stub enforcing detached `pubsign.envelope.v1` 64-hex SHA-256 digest and 64-byte Ed25519 signature lengths.
 
 ## Protocol References
 

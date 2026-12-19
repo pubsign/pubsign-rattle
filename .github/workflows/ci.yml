@@ -13,12 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Verify formal spec modules, SPDX headers, and license files
+      - name: Verify formal spec modules, SPDX headers, Rattle contracts, and license files
         run: |
-          for f in LICENSE NOTICE SECURITY.md README.md spec/PubsignTxt.antt spec/PubsignRfc9421.antt spec/PubsignEnvelope.antt spec/GoldenVectors.antt src/pubsign_txt.rs; do
+          for f in LICENSE NOTICE SECURITY.md README.md spec/PubsignTxt.antt spec/PubsignRfc9421.antt spec/PubsignEnvelope.antt spec/GoldenVectors.antt src/pubsign_txt.rs src/pubsign_rfc9421.rs src/pubsign_envelope.rs; do
             test -s "$f" || { echo "Missing required file: $f"; exit 1; }
           done
           for f in spec/*.antt src/*.rs; do
             head -n 1 "$f" | grep -q "SPDX-License-Identifier: Apache-2.0" || { echo "Missing SPDX header in $f"; exit 1; }
           done
-          echo "All formal spec modules and SPDX headers verified."
+          for f in src/*.rs; do
+            grep -q '#\[total\]' "$f" || { echo "Missing #[total] contract in $f"; exit 1; }
+            grep -q '^requires {' "$f" || { echo "Missing requires block in $f"; exit 1; }
+            grep -q '^ensures {' "$f" || { echo "Missing ensures block in $f"; exit 1; }
+          done
+          echo "All formal spec modules, Rattle contracts, and SPDX headers checked."
