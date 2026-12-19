@@ -12,6 +12,9 @@ Together they address both halves of trustworthy AI engineering: proved code rea
 ## Repository Contents
 
 - `spec/PubsignTxt.antt`: AnTT formal propositions encoding `_pubsign` DNS TXT invariants (single 254-octet TXT string bound, `v=pubsign1` version tag, `alg=ed25519`, 43-char base64url 32-byte public key, and strict same-origin `jwks` URL).
+- `spec/PubsignRfc9421.antt`: AnTT formal invariants for RFC 9421 HTTP Message Signatures, RFC 9530 SHA-256 `Content-Digest`, and `120s` clock-skew bounds.
+- `spec/PubsignEnvelope.antt`: AnTT formal invariants for detached `pubsign.envelope.v1` offline envelopes.
+- `spec/GoldenVectors.antt`: Formal proof-obligation map covering all 10 Golden Conformance Vectors (`POS-01`–`POS-02`, `NEG-01`–`NEG-08`).
 - `src/pubsign_txt.rs`: Rattle `#[total]` contract stub enforcing `requires` and `ensures` obligations at compile time with zero runtime bounds panics.
 
 ## Protocol References

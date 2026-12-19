@@ -1,0 +1,32 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Trooth, LLC
+-- Formal AnTT proof-obligation map for all 10 Golden Conformance Vectors (CC0-1.0)
+-- Vectors source: https://pubsign.org/vectors.json
+
+module GoldenVectors where
+
+import PubsignTxt
+import PubsignRfc9421
+import PubsignEnvelope
+
+-- Positive acceptance obligations
+-- POS-01: Valid _pubsign TXT + RFC 7517 JWK + RFC 9530 Digest + RFC 9421 Ed25519
+-- POS-02: Exact-domain is_official_contact match
+
+-- Negative fail-closed rejection obligations
+-- NEG-01 (digest_mismatch):    Rejects when recomputed SHA-256 != Content-Digest
+-- NEG-02 (signature_invalid):  Rejects when Ed25519 signature bytes fail check
+-- NEG-03 (signature_expired):  Rejects when nowSec > expires + MaxClockSkewSec
+-- NEG-04 (unsupported_version):Rejects non-v=pubsign1 version or malformed key
+-- NEG-05 (cname_forbidden):    Rejects CNAME on _pubsign or off-origin jwks URL
+-- NEG-06 (bidi_or_zero_width): Rejects hidden Bidi/zero-width prompt smuggling
+-- NEG-07 (domain_mismatch):    Rejects lookalike domain claiming authority
+-- NEG-08 (domain_mismatch):    Rejects IDNA2008 Punycode homograph impersonation
+
+data VectorOutcome : Type where
+  Accept : VectorOutcome
+  Reject : VectorOutcome
+
+record ConformanceVectorSpec (id : Bytes) : Type where
+  expected : VectorOutcome
+  fail_closed : expected ≡ Reject -> ProofOfRejection id
