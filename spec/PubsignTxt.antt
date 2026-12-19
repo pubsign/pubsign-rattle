@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Trooth, LLC
+-- Formal AnTT specification for Public Sign (_pubsign) DNS TXT record invariants
+-- Research Preview targeting https://github.com/anthropics/rattle
+
+module PubsignTxt where
+
+-- RFC 1035 single DNS TXT character-string maximum length (octets)
+MaxTxtOctets : Nat
+MaxTxtOctets = 254
+
+-- Raw 32-byte Ed25519 public key encoded as unpadded base64url (43 ASCII chars)
+Ed25519B64UrlLen : Nat
+Ed25519B64UrlLen = 43
+
+-- Core structural invariant for a canonical v=pubsign1 DNS TXT anchor
+record ValidTxtAnchor (raw : Bytes) : Type where
+  within_dns_limit : length raw <= MaxTxtOctets
+  has_v1_prefix    : StartsWith raw "v=pubsign1;"
+  no_duplicate_tag : UniqueTagKeys raw
+  has_ed25519_alg  : ContainsTag raw "alg=ed25519"
+  valid_key_len    : TagValueLen raw "k" ≡ Ed25519B64UrlLen
+  same_origin_jwks : SameOriginWellKnown raw
